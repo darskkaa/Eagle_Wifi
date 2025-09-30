@@ -1,15 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
 
-// Extend Leaflet types for heatLayer
-declare module 'leaflet' {
-  interface HeatLayer extends L.Layer {
-    setLatLngs(latlngs: any[]): this;
-    addLatLng(latlng: any): this;
+// Use global L from window (loaded via CDN in index.html)
+declare global {
+  interface Window {
+    L: any;
   }
-  function heatLayer(latlngs: any[], options?: any): HeatLayer;
 }
+
+const L = window.L;
 
 interface HeatPoint {
   lat: number;
@@ -21,7 +19,7 @@ interface HeatmapViewProps {
   data: HeatPoint[];
   center?: [number, number];
   zoom?: number;
-  onMapReady?: (map: L.Map) => void;
+  onMapReady?: (map: any) => void;
 }
 
 export default function HeatmapView({ 
@@ -31,8 +29,8 @@ export default function HeatmapView({
   onMapReady 
 }: HeatmapViewProps) {
   const mapRef = useRef<HTMLDivElement>(null);
-  const mapInstanceRef = useRef<L.Map | null>(null);
-  const heatLayerRef = useRef<L.HeatLayer | null>(null);
+  const mapInstanceRef = useRef<any>(null);
+  const heatLayerRef = useRef<any>(null);
   const [isMapReady, setIsMapReady] = useState(false);
 
   useEffect(() => {
@@ -76,8 +74,7 @@ export default function HeatmapView({
         point.intensity
       ]);
 
-      // @ts-ignore - leaflet.heat types
-      const heatLayer = L.heatLayer(heatData, {
+      const heatLayer = (L as any).heatLayer(heatData, {
         radius: 25,
         blur: 15,
         maxZoom: 17,

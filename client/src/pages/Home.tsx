@@ -1,31 +1,55 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import HeatmapView from '@/components/HeatmapView';
 import FilterPanel, { TimeFilter, MetricFilter } from '@/components/FilterPanel';
 import LegendCard from '@/components/LegendCard';
 import SubmissionForm from '@/components/SubmissionForm';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Plus, Menu } from 'lucide-react';
+import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { Plus, Menu, Loader2 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+
+type AggregatedWifiData = {
+  latitude: number;
+  longitude: number;
+  avgRating: number;
+  avgDownloadMbps: number;
+  avgUploadMbps: number;
+  avgPingMs: number;
+  count: number;
+};
 
 export default function Home() {
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('7d');
   const [metricFilter, setMetricFilter] = useState<MetricFilter>('download');
   const [showSubmission, setShowSubmission] = useState(false);
 
-  // todo: remove mock functionality - replace with real API data
-  const mockHeatmapData = [
-    { lat: 26.4619, lng: -81.7724, intensity: 0.8 },
-    { lat: 26.4621, lng: -81.7726, intensity: 0.6 },
-    { lat: 26.4618, lng: -81.7722, intensity: 0.9 },
-    { lat: 26.4620, lng: -81.7725, intensity: 0.7 },
-    { lat: 26.4617, lng: -81.7723, intensity: 0.5 },
-    { lat: 26.4622, lng: -81.7727, intensity: 0.4 },
-  ];
+  const { data: apiData, isLoading, error } = useQuery<AggregatedWifiData[]>({
+    queryKey: ['/api/data', timeFilter],
+    queryFn: async () => {
+      const response = await fetch(`/api/data?timeFilter=${timeFilter}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch data');
+      }
+      return response.json();
+    },
+  });
 
-  const handleSubmit = (data: any) => {
-    console.log('Submitted data:', data);
-    // todo: remove mock functionality - send to real API
+  const heatmapData = apiData?.map(point => {
+    let intensity: number;
+    if (metricFilter === 'rating') {
+      intensity = (point.avgRating - 1) / 4;
+    } else {
+      intensity = Math.min(point.avgDownloadMbps / 100, 1);
+    }
+    return {
+      lat: point.latitude,
+      lng: point.longitude,
+      intensity: Math.max(0, Math.min(1, intensity)),
+    };
+  }) || [];
+
+  const handleSubmit = () => {
     setShowSubmission(false);
   };
 
@@ -52,6 +76,8 @@ export default function Home() {
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="w-80">
+                <SheetTitle>Filters</SheetTitle>
+                <SheetDescription>Filter heatmap data by time range and metric</SheetDescription>
                 <ScrollArea className="h-full py-6">
                   <div className="space-y-4">
                     <FilterPanel
@@ -75,6 +101,8 @@ export default function Home() {
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-full sm:max-w-md">
+                <SheetTitle>Submit Wi-Fi Data</SheetTitle>
+                <SheetDescription>Help improve campus connectivity by sharing your signal quality</SheetDescription>
                 <ScrollArea className="h-full py-6">
                   <SubmissionForm onSubmit={handleSubmit} />
                 </ScrollArea>
@@ -103,23 +131,44 @@ export default function Home() {
 
         {/* Map */}
         <main className="flex-1 relative">
-          <HeatmapView
-            data={mockHeatmapData}
-            center={[26.4619, -81.7724]}
-            zoom={18}
-          />
-          
-          {/* Info Badge */}
-          <div className="absolute top-4 left-4 bg-card/95 backdrop-blur px-3 py-2 rounded-lg shadow-lg border">
-            <p className="text-xs text-muted-foreground">
-              Viewing: <span className="font-medium text-foreground">{metricFilter === 'download' ? 'Download Speed' : 'User Rating'}</span>
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Period: <span className="font-medium text-foreground">
-                {timeFilter === '24h' ? 'Last 24 hours' : timeFilter === '7d' ? 'Last 7 days' : 'All time'}
-              </span>
-            </p>
-          </div>
+          {isLoading ? (
+            <div className="flex items-center justify-center h-full" data-testid="loading-spinner">
+              <div className="flex flex-col items-center gap-2">
+                <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                <p className="text-sm text-muted-foreground">Loading heatmap data...</p>
+              </div>
+            </div>
+          ) : error ? (
+            <div className="flex items-center justify-center h-full" data-testid="error-message">
+              <div className="text-center max-w-md px-4">
+                <p className="text-lg font-semibold text-destructive mb-2">Error loading data</p>
+                <p className="text-sm text-muted-foreground">{error instanceof Error ? error.message : 'An unexpected error occurred'}</p>
+              </div>
+            </div>
+          ) : (
+            <>
+              <HeatmapView
+                data={heatmapData}
+                center={[26.4619, -81.7724]}
+                zoom={18}
+              />
+              
+              {/* Info Badge */}
+              <div className="absolute top-4 left-4 bg-card/95 backdrop-blur px-3 py-2 rounded-lg shadow-lg border">
+                <p className="text-xs text-muted-foreground">
+                  Viewing: <span className="font-medium text-foreground">{metricFilter === 'download' ? 'Download Speed' : 'User Rating'}</span>
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Period: <span className="font-medium text-foreground">
+                    {timeFilter === '24h' ? 'Last 24 hours' : timeFilter === '7d' ? 'Last 7 days' : 'All time'}
+                  </span>
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Data points: <span className="font-medium text-foreground">{apiData?.length || 0}</span>
+                </p>
+              </div>
+            </>
+          )}
         </main>
       </div>
     </div>

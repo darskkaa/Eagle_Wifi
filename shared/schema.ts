@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, numeric, smallint, uuid } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, numeric, smallint, uuid, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -12,7 +12,10 @@ export const wifiData = pgTable("wifi_data", {
   downloadMbps: numeric("download_mbps", { precision: 10, scale: 3 }).notNull(),
   uploadMbps: numeric("upload_mbps", { precision: 10, scale: 3 }).notNull(),
   pingMs: numeric("ping_ms", { precision: 5, scale: 2 }).notNull(),
-});
+}, (table) => ({
+  timestampIdx: index("wifi_data_timestamp_idx").on(table.timestamp),
+  locationIdx: index("wifi_data_location_idx").on(table.latitude, table.longitude),
+}));
 
 export const insertWifiDataSchema = createInsertSchema(wifiData).omit({
   id: true,

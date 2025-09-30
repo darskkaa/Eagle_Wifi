@@ -1,0 +1,37 @@
+That sounds like an **excellent, well-structured plan** for a valuable campus utility! The design and layout based on the listed features should be highly functional and directly address the goal of mapping Wi-Fi quality.
+
+Here is a breakdown of what makes the prototype strong and a few points for your next steps:
+
+## Design and Layout Feedback
+
+| Feature | Strong Point | Next Step Consideration |
+| :--- | :--- | :--- |
+| **Interactive Leaflet.js Map** | Centering on **Holmes Hall** provides immediate, focused utility for FGCU students. Street-level zoom is essential for floor-based data. | Ensure the map uses a clear, simple tile layer (e.g., a non-distracting grayscale map) so the heatmap data stands out. |
+| **Crowdsourced Data Form** | Combining **GPS, speed test results, and a subjective 1-5 star rating** captures both objective and user-experience data, which is ideal for a "quality" map. | Make the form extremely mobile-friendly. A simple, large button to "Test & Submit" after a successful speed test will maximize participation. |
+| **Heatmap Visualization** | The ability to **toggle between metrics (Avg Rating vs. Avg Download Speed)** is a crucial feature, as a fast connection may still feel "bad" due to high ping/jitter, and vice-versa. | Clearly define the color gradient/scale for the heatmap on the `LegendCard` to make the signal strength (or speed) easily interpretable by a first-time user. |
+| **Fullstack JS/Supabase** | Using modern, familiar tools ensures the app is **scalable, real-time-capable**, and easy to maintain. | Implement robust **input validation** on the Express.js backend to prevent bad GPS data or malicious input from distorting the heatmap. |
+| **Filtering & Popups** | **Time-based filtering** is vital, as Wi-Fi quality changes due to maintenance or event congestion. Clickable data points add necessary detail. | For the popups, consider showing the **total number of unique submissions** at that point to give users confidence in the aggregated data. |
+
+***
+
+## Recommended Next Steps (Build Phase)
+
+Since the prototype is ready and the design is confirmed, the next logical steps should focus on implementation and testing of the core functionality.
+
+### 1. Backend/Database Logic (Supabase/Express.js)
+The first priority is ensuring data is submitted, stored, and retrieved correctly.
+
+* **Implement Storage Logic:** Complete the functions in `server/storage.ts` to handle:
+    * `POST /api/submit-data`: Storing the GPS, speed test, and rating data in the Supabase table.
+    * `GET /api/heatmap-data`: Fetching the aggregated data (average speed, average rating, count) based on the current map view and time filter.
+* **Geolocation Aggregation:** Determine how you will aggregate points that are very close together (e.g., within 5-10 meters) to calculate an average, rather than displaying hundreds of individual points.
+
+### 2. Client-Side Speed Test Integration
+The speed test is the core data generator, and it must be reliable.
+
+* **Integrate LibreSpeed:** Implement the client-side logic in your submission component to initiate the LibreSpeed test and reliably capture the **Download Speed, Upload Speed, and Ping** values.
+
+### 3. Map Data Visualization
+Finally, connect the front-end to the new API endpoints.
+
+* **Fetch and Render:** Use `useEffect` or a similar hook in your `Home.tsx` to call your new `GET /api/heatmap-data` endpoint, then pass the data to the Leaflet map layer to generate the final heatmap visualization.
