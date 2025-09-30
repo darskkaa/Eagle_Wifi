@@ -2,6 +2,10 @@ import { type InsertWifiData, type WifiData, wifiData } from "@shared/schema";
 import { db } from "./db";
 import { sql, gte, and } from "drizzle-orm";
 
+if (!db) {
+  throw new Error("Database not initialized. DATABASE_URL environment variable is required for production use.");
+}
+
 export type AggregatedWifiData = {
   latitude: number;
   longitude: number;
@@ -44,7 +48,7 @@ export class DbStorage implements IStorage {
         cutoffTime.setDate(now.getDate() - 7);
       }
       
-      conditions.push(gte(wifiData.timestamp, cutoffTime));
+      conditions.push(gte(wifiData.submissionTimestamp, cutoffTime));
     }
 
     const query = conditions.length > 0
@@ -67,7 +71,7 @@ export class DbStorage implements IStorage {
         cutoffTime.setDate(now.getDate() - 7);
       }
       
-      conditions.push(gte(wifiData.timestamp, cutoffTime));
+      conditions.push(gte(wifiData.submissionTimestamp, cutoffTime));
     }
 
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;

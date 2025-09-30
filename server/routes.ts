@@ -1,15 +1,24 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
+import { mockStorage } from "./mockStorage";
 import { insertWifiDataSchema } from "@shared/schema";
 import { z } from "zod";
+
+// Use mock storage if no database URL is provided, otherwise use real storage
+let dataStorage;
+if (process.env.DATABASE_URL) {
+  const { storage } = await import("./storage");
+  dataStorage = storage;
+} else {
+  dataStorage = mockStorage;
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // POST /api/submit - Submit wifi data
   app.post("/api/submit", async (req, res) => {
     try {
       const validatedData = insertWifiDataSchema.parse(req.body);
-      const result = await storage.insertWifiData(validatedData);
+      const result = await dataStorage.insertWifiData(validatedData);
       res.status(201).json(result);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -38,7 +47,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const data = await storage.getAggregatedData(timeFilter || 'all');
+      const data = await dataStorage.getAggregatedData(timeFilter || 'all');
       
       res.status(200).json(data);
     } catch (error) {

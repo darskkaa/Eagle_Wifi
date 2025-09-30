@@ -2,6 +2,69 @@
 @tailwind components;
 @tailwind utilities;
 
+/* FGCU Brand Colors */
+:root {
+  --fgcu-blue: #003366;
+  --fgcu-green: #006633;
+  --fgcu-gold: #FFD700;
+  --fgcu-silver: #C0C0C0;
+}
+
+/* Custom animations for location marker */
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* FGCU User Marker Animation */
+.fgcu-user-marker {
+  animation: pulse 2s infinite;
+}
+
+/* Custom map styling */
+.leaflet-container {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* Enhanced heatmap colors */
+.leaflet-heatmap-layer {
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+}
+
+/* Mobile-optimized controls */
+@media (max-width: 768px) {
+  .leaflet-control-zoom {
+    margin: 8px !important;
+  }
+  
+  .leaflet-control-zoom a {
+    width: 32px !important;
+    height: 32px !important;
+    line-height: 32px !important;
+    font-size: 18px !important;
+  }
+}
+
+/* Beautiful loading states */
+.loading-spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 /* LIGHT MODE */
 :root {
   --button-outline: rgba(0,0,0, .10);

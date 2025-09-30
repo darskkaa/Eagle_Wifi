@@ -1,0 +1,160 @@
+{
+  "buildings": [
+    {
+      "id": "holmes-hall",
+      "name": "Holmes Hall",
+      "abbreviation": "HH",
+      "lat": 26.4619,
+      "lng": -81.7724,
+      "floors": [
+        {
+          "floor": 1,
+          "rooms": [
+            {
+              "id": "holmes-101",
+              "name": "Room 101",
+              "type": "classroom",
+              "capacity": 30,
+              "lat": 26.46195,
+              "lng": -81.77245
+            },
+            {
+              "id": "holmes-102",
+              "name": "Computer Lab 102",
+              "type": "lab",
+              "capacity": 25,
+              "lat": 26.46185,
+              "lng": -81.77235
+            },
+            {
+              "id": "holmes-103",
+              "name": "Study Room 103",
+              "type": "study",
+              "capacity": 8,
+              "lat": 26.46175,
+              "lng": -81.77225
+            }
+          ]
+        },
+        {
+          "floor": 2,
+          "rooms": [
+            {
+              "id": "holmes-201",
+              "name": "Room 201",
+              "type": "classroom",
+              "capacity": 40,
+              "lat": 26.46205,
+              "lng": -81.77255
+            },
+            {
+              "id": "holmes-202",
+              "name": "Conference Room 202",
+              "type": "office",
+              "capacity": 12,
+              "lat": 26.46195,
+              "lng": -81.77245
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "name": "Library",
+      "abbreviation": "LIB",
+      "lat": 26.4630,
+      "lng": -81.7730,
+      "floors": [
+        {
+          "floor": 1,
+          "rooms": [
+            {
+              "id": "lib-101",
+              "name": "Study Area 101",
+              "type": "study",
+              "capacity": 50,
+              "lat": 26.46305,
+              "lng": -81.77305
+            },
+            {
+              "id": "lib-102",
+              "name": "Computer Lab 102",
+              "type": "lab",
+              "capacity": 30,
+              "lat": 26.46295,
+              "lng": -81.77295
+            }
+          ]
+        },
+        {
+          "floor": 2,
+          "rooms": [
+            {
+              "id": "lib-201",
+              "name": "Quiet Study 201",
+              "type": "study",
+              "capacity": 40,
+              "lat": 26.46315,
+              "lng": -81.77315
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marieb-hall",
+      "name": "Marieb Hall",
+      "abbreviation": "MH",
+      "lat": 26.4600,
+      "lng": -81.7710,
+      "floors": [
+        {
+          "floor": 1,
+          "rooms": [
+            {
+              "id": "marieb-101",
+              "name": "Lecture Hall 101",
+              "type": "classroom",
+              "capacity": 100,
+              "lat": 26.46005,
+              "lng": -81.77105
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "wifiAccessPoints": [
+    {
+      "id": "ap-holmes-1",
+      "building": "holmes-hall",
+      "floor": 1,
+      "room": "holmes-101",
+      "lat": 26.46195,
+      "lng": -81.77245,
+      "ssid": "eduroam",
+      "frequency": "5GHz"
+    },
+    {
+      "id": "ap-holmes-2",
+      "building": "holmes-hall",
+      "floor": 1,
+      "room": "holmes-102",
+      "lat": 26.46185,
+      "lng": -81.77235,
+      "ssid": "eduroam",
+      "frequency": "5GHz"
+    },
+    {
+      "id": "ap-library-1",
+      "building": "library",
+      "floor": 1,
+      "room": "lib-101",
+      "lat": 26.46305,
+      "lng": -81.77305,
+      "ssid": "eduroam",
+      "frequency": "5GHz"
+    }
+  ]
+}
