@@ -62,23 +62,6 @@ CloudBurst is a cutting-edge WiFi signal mapping application designed specifical
 
 ---
 
-## 🚀 Live Demo
-
-<div align="center">
-
-### 📱 **Mobile View**
-*Mobile-first interface with bottom sheet navigation and touch-optimized controls*
-
-### 💻 **Desktop View**
-*Desktop interface with sidebar filters and large map view*
-
-### 🗺️ **Campus Map**
-*Interactive map showing FGCU campus buildings and WiFi signal heatmap*
-
-</div>
-
----
-
 ## 🛠️ Installation
 
 ### Prerequisites
