@@ -1,0 +1,114 @@
+This is an excellent set of updates that provides a robust, scalable, and highly portable architecture. Using **Supabase** gives you a powerful, free PostgreSQL database, and **Netlify** provides world-class hosting for your frontend map.
+
+Here is the fully updated Product Requirements Document (PRD), focusing the MVP on **Holmes Hall** as requested.
+
+***
+
+## 📡 Product Requirements Document (PRD): Eduroam Signal Heatmap Mapper (V2.0)
+
+| Detail | Specification |
+| :--- | :--- |
+| **Product Name** | **Eduroam Signal Heatmap Mapper (ESHM)** |
+| **Project Owner** | CS Student (You) |
+| **Status** | MVP Development (V2.0) |
+| **Target Users** | FGCU Students, Faculty, and Staff |
+| **Core Problem** | Unpredictable Wi-Fi coverage (Eduroam) on the FGCU campus. |
+| **Technology Stack** | **Frontend:** HTML/CSS/JavaScript (Leaflet.js) **Frontend Hosting:** **Netlify (Free Tier)** **Backend:** Python (Flask/Render/Replit) **Database:** **Supabase (Free Tier)** (PostgreSQL) |
+| **Success Metric** | Heatmap visualization accurately reflects crowdsourced data and receives $>50$ data points from **Holmes Hall** within the first month. |
+
+***
+
+## 1. Goals, Strategy, and Initial Scope
+
+### 1.1 Project Goals
+1.  **Visualize Performance:** Create an easily accessible heatmap of Wi-Fi signal quality, centered initially on **Holmes Hall**.
+2.  **Quantitative Data:** Integrate a real-time speed test to collect objective Download/Upload/Ping data.
+3.  **Modern Stack Deployment:** Successfully implement a modern, serverless-friendly architecture using **Netlify** for the frontend and **Supabase** for the database.
+
+### 1.2 Minimum Viable Product (MVP) Scope
+
+| Scope Item | Requirement | Rationale |
+| :--- | :--- | :--- |
+| **Target Area** | **Holmes Hall, FGCU Campus** | Focus resources on high-value, high-traffic building for the initial launch. |
+| **Map Centering** | Map must automatically center and zoom to a street-level view of **Holmes Hall** on load. | Direct users immediately to the relevant initial data. |
+| **Backend** | Python Flask API hosted on a free/low-cost service (e.g., Render, Vercel, or a Replit **Always On** project) that connects to Supabase. | Separates the API logic from the static Netlify frontend for flexibility. |
+
+***
+
+## 2. Functional Requirements (User Stories & Data Collection)
+
+### 2.1 Core Map & Visualization
+| User Story | Acceptance Criteria | Priority |
+| :--- | :--- | :--- |
+| **FS-01: Map Focus** | User is presented with a map focused on **Holmes Hall**. | P1 |
+| **FS-02: Heatmap Overlay**| The map displays a Leaflet Heatmap Layer based on the **Average Download Speed (Mb/s)** data for all points within the current view. | P1 |
+| **FS-03: Data Point Popup**| User can click a point/cluster to see a pop-up showing the **average metrics** for that micro-location, including **Rating, Avg. Download, Avg. Ping**, and **Total Submissions**. | P1 |
+
+### 2.2 Data Submission & Speed Test
+This is the core collection mechanism, combining subjective rating with objective speed data.
+
+| User Story | Acceptance Criteria | Priority |
+| :--- | :--- | :--- |
+| **FS-04: Location Capture**| App automatically uses the browser's Geolocation API to get the user’s **current GPS coordinates (Lat/Lon)**. | P1 |
+| **FS-05: Speed Test Interface**| User can access a screen to run a speed test (Download/Upload/Ping) via the client-side JavaScript (e.g., LibreSpeed). | P1 |
+| **FS-06: Combined Submission**| After the test, the form collects all data: **(Lat, Lon, Subjective Rating (1-5), Download Mb/s, Upload Mb/s, Ping ms, Timestamp)**. | P1 |
+| **FS-07: API Communication**| The frontend (Netlify-hosted) securely sends this data to the Flask backend API, which saves it to **Supabase**. | P1 |
+
+### 2.3 User Interface (UI) & Filters
+| User Story | Acceptance Criteria | Priority |
+| :--- | :--- | :--- |
+| **FS-08: Time Filter** | User can filter the displayed heatmap data by time period (**Last 24h**, **Last 7 days**, **All Time**). | P2 |
+| **FS-09: Metric Filter** | User can toggle the Heatmap visualization between **Avg. Rating** and **Avg. Download Speed** as the primary metric. | P2 |
+
+***
+
+## 3. Technical Design: Netlify, Supabase, and Flask
+
+### 3.1 Database Schema (Supabase/PostgreSQL)
+
+The primary data table in the Supabase instance will be named `wifi_data`. You will use the **Supabase Python client** in your Flask application for easy insertion.
+
+| Column Name | Data Type (PostgreSQL) | Description |
+| :--- | :--- | :--- |
+| `id` | `uuid` | Primary Key (Supabase auto-generated). |
+| `timestamp` | `timestamp with time zone` | Time of submission (auto-filled by Flask/Supabase). |
+| **`latitude`** | `numeric(10, 7)` | GPS Latitude of the submission location. |
+| **`longitude`**| `numeric(10, 7)` | GPS Longitude of the submission location. |
+| **`rating`** | `smallint` | Subjective rating from the user (1-5 stars). |
+| **`download_mbps`**| `numeric(10, 3)` | Objective Download Speed result (in Mb/s). |
+| **`upload_mbps`**| `numeric(10, 3)` | Objective Upload Speed result (in Mb/s). |
+| **`ping_ms`** | `numeric(5, 2)` | Objective Latency/Ping result (in ms). |
+
+### 3.2 Backend API (Python/Flask)
+
+| Endpoint | Method | Action |
+| :--- | :--- | :--- |
+| `/api/submit` | `POST` | Receives JSON payload from Netlify frontend; validates all fields, then inserts a new row into the **Supabase `wifi_data` table**. |
+| `/api/data` | `GET` | Queries **Supabase**, aggregates the raw data by location cluster (e.g., Lat/Lon rounded to 5 decimal places), applies time filters, and returns a JSON list of `[lat, lon, metric_value, count]` for the heatmap. |
+
+### 3.3 Frontend (Netlify & JavaScript)
+
+| Component | Technology | Role |
+| :--- | :--- | :--- |
+| **Hosting** | **Netlify** | Hosts all static assets (HTML, CSS, Leaflet JS, Chart.js, LibreSpeed JS). Provides automatic deployment from a Git repository. |
+| **Map** | **Leaflet.js** | Used for map rendering and creating the interactive visualization. |
+| **Speed Test** | **LibreSpeed** (or similar JS library) | Runs the speed test entirely in the user's browser for accurate results. |
+| **Visualization**| **Chart.js** | Used to generate clean, simple charts for historical speed data in the map pop-ups. |
+
+***
+
+## 4. Netlify/Supabase Deployment & Cursor Plan
+
+### 4.1 Deployment Workflow (Netlify/Supabase/Flask)
+1.  **Supabase Setup:** Create a new project on Supabase. Get the connection URL and API key.
+2.  **Flask Backend Deployment:** Deploy the Python Flask API code (with Supabase integration) to a platform that supports Python (e.g., Replit/Render). Configure the Supabase URL/keys as **Environment Variables** for security.
+3.  **Netlify Frontend Deployment:**
+    * Place all HTML, CSS, and client-side JavaScript into a single Git repository (e.g., GitHub).
+    * Connect Netlify to this repository. Netlify will host the frontend, which will make API calls to your separate Flask backend URL.
+
+### 4.2 Using Cursor for Development
+Cursor is ideal for **Refinement and Optimization** after the basic structure is built on Replit:
+
+1.  **Refactoring:** Use Cursor's AI to review and refactor the Flask code (Supabase logic) and JavaScript (Netlify frontend) for security, efficiency, and adherence to best practices.
+2.  **Schema Management:** Use Cursor to generate and manage the necessary SQL statements for your **Supabase** database (e.g., creating the `wifi_data` table and optimizing indices).
+3.  **Visualization Code:** Ask Cursor to generate the specific **Chart.js** code snippets needed for the map pop-ups to ensure clean, professional charts.
